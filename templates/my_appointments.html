@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My appointments{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">My appointment requests</h1>
+  <a href="{% url 'clinic:appointment_new' %}" class="btn btn-success">New request</a>
+</div>
+{% if appointment_requests %}
+<div class="table-responsive shadow-sm">
+  <table class="table table-striped align-middle bg-white mb-0">
+    <thead class="table-success"><tr><th>Doctor</th><th>Department</th><th>Date</th><th>Problem</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for r in appointment_requests %}
+      <tr>
+        <td>{{ r.doctor.name }}</td>
+        <td>{{ r.doctor.department.name }}</td>
+        <td>{{ r.appointment_date|date:"d M Y" }}</td>
+        <td>{{ r.problem|truncatechars:50 }}</td>
+        <td><span class="badge {% if r.status == 'Approved' %}text-bg-success{% elif r.status == 'Rejected' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ r.status }}</span></td>
+        <td>
+          {% if r.status == 'Pending' %}
+          <form method="post" action="{% url 'clinic:appointment_cancel' r.pk %}" onsubmit="return confirm('Cancel this request?');">
+            {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">You have not requested any appointment yet.</div>
+{% endif %}
+{% endblock %}

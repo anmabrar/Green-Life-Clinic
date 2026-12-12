@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }}{% endblock %}
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'clinic:home' %}">Home</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'clinic:doctor_list' %}">Doctors</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{{ department.name }}</li>
+  </ol>
+</nav>
+<h1 class="h3 mb-1">{{ department.name }} <small class="text-muted fs-6">Floor {{ department.floor }}</small></h1>
+<p class="text-muted mb-4">{{ doctors|length }} doctor{{ doctors|length|pluralize }} in this department.</p>
+<div class="row g-3">
+  {% for doctor in doctors %}
+  <div class="col-12 col-md-6 col-lg-4">{% include "_doctor_card.html" %}</div>
+  {% empty %}
+  <div class="col-12"><div class="alert alert-info">No doctors in this department yet.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}About{% endblock %}
+{% block content %}
+<div class="row align-items-center g-4">
+  <div class="col-md-4 text-center"><img src="{% static 'images/logo.svg' %}" alt="Clinic logo" class="img-fluid" style="max-width:220px"></div>
+  <div class="col-md-8">
+    <h1 class="h3">About {{ clinic_name }}</h1>
+    <p>{{ clinic_name }} previously showed the list of its doctors on a notice board, so patients could not know which doctor sits in which department or who is available. This website lets patients see, search and open the details of every doctor and send an enquiry from a mobile phone or a computer.</p>
+    <p class="mb-0">This directory is the first part of the clinic system. Manager: <strong>Dr. Kamal</strong>.</p>
+  </div>
+</div>
+{% endblock %}

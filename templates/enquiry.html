@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Enquiry{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1 class="h3 mb-3">Send an enquiry</h1>
+    <p class="text-muted">Ask about a doctor, appointment or availability and our staff will get back to you.</p>
+
+    <form method="post" class="card card-body shadow-sm needs-validation" novalidate>
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="name" class="form-label">Your name *</label>
+          <input type="text" class="form-control {% if errors.name %}is-invalid{% endif %}" id="name" name="name" value="{{ values.name }}" required>
+          <div class="invalid-feedback">{{ errors.name|default:"Please enter your name." }}</div>
+        </div>
+        <div class="col-md-6">
+          <label for="email" class="form-label">Email *</label>
+          <input type="email" class="form-control {% if errors.email %}is-invalid{% endif %}" id="email" name="email" value="{{ values.email }}" required>
+          <div class="invalid-feedback">{{ errors.email|default:"Please enter a valid email address." }}</div>
+        </div>
+        <div class="col-md-6">
+          <label for="phone" class="form-label">Phone</label>
+          <input type="text" class="form-control {% if errors.phone %}is-invalid{% endif %}" id="phone" name="phone" value="{{ values.phone }}">
+          <div class="invalid-feedback">{{ errors.phone }}</div>
+        </div>
+        <div class="col-md-6">
+          <label for="doctor" class="form-label">Doctor (optional)</label>
+          <select class="form-select {% if errors.doctor %}is-invalid{% endif %}" id="doctor" name="doctor">
+            <option value="">Any doctor</option>
+            {% for d in doctors %}
+            <option value="{{ d.id }}" {% if values.doctor == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }} ({{ d.get_specialization_display }})</option>
+            {% endfor %}
+          </select>
+          <div class="invalid-feedback">{{ errors.doctor }}</div>
+        </div>
+        <div class="col-12">
+          <label for="message" class="form-label">Message *</label>
+          <textarea class="form-control {% if errors.message %}is-invalid{% endif %}" id="message" name="message" rows="5" minlength="10" required>{{ values.message }}</textarea>
+          <div class="invalid-feedback">{{ errors.message|default:"Your message must be at least 10 characters." }}</div>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-success">Submit enquiry</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

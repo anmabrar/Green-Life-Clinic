@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Request appointment{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-7">
+  <h1 class="h3 mb-1">Request an appointment</h1>
+  <p class="text-muted">Only available doctors are listed. Our staff will approve or reject your request.</p>
+  <form method="post" class="card card-body shadow-sm" novalidate>
+    {% csrf_token %}
+    {% include "_form_errors.html" %}
+    {% include "_form_field.html" with field=form.doctor %}
+    {% include "_form_field.html" with field=form.appointment_date %}
+    {% include "_form_field.html" with field=form.problem %}
+    <div>
+      <button type="submit" class="btn btn-success">Send request</button>
+      <a href="{% url 'clinic:my_appointments' %}" class="btn btn-outline-secondary">My appointments</a>
+    </div>
+  </form>
+</div></div>
+{% endblock %}

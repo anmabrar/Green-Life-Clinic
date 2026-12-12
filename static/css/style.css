@@ -1,0 +1,9 @@
+:root { --green: #1b7f5c; --green-dark: #145c43; }
+body { background: #f4f8f6; }
+.bg-green { background-color: var(--green) !important; }
+.hero { background: linear-gradient(135deg, var(--green), var(--green-dark)); }
+.hero-logo { max-height: 180px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); }
+.doctor-card { transition: transform .15s ease, box-shadow .15s ease; }
+.doctor-card:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important; }
+.navbar .nav-link.active { font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
+@media (max-width: 575.98px) { .hero h1 { font-size: 1.6rem; } }

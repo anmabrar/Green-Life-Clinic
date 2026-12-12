@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Patient registration{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-lg-8">
+  <h1 class="h3 mb-1">Patient registration</h1>
+  <p class="text-muted">Create an account to request appointments with our doctors.</p>
+  <form method="post" class="card card-body shadow-sm" novalidate>
+    {% csrf_token %}
+    {% include "_form_errors.html" %}
+    <div class="row">
+      <div class="col-md-6">{% include "_form_field.html" with field=form.first_name %}</div>
+      <div class="col-md-6">{% include "_form_field.html" with field=form.last_name %}</div>
+    </div>
+    {% include "_form_field.html" with field=form.username %}
+    <div class="row">
+      <div class="col-md-6">{% include "_form_field.html" with field=form.email %}</div>
+      <div class="col-md-6">{% include "_form_field.html" with field=form.phone %}</div>
+    </div>
+    {% include "_form_field.html" with field=form.address %}
+    <div class="row">
+      <div class="col-md-6">{% include "_form_field.html" with field=form.password1 %}</div>
+      <div class="col-md-6">{% include "_form_field.html" with field=form.password2 %}</div>
+    </div>
+    <button type="submit" class="btn btn-success">Register</button>
+  </form>
+  <p class="mt-3 text-center">Already registered? <a href="{% url 'clinic:login' %}">Login</a></p>
+</div></div>
+{% endblock %}

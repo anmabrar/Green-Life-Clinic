@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Appointment requests{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Appointment requests</h1>
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item"><a class="nav-link {% if not current_status %}active{% endif %}" href="{% url 'clinic:manage_appointments' %}">All</a></li>
+  {% for s in statuses %}
+  <li class="nav-item"><a class="nav-link {% if current_status == s %}active{% endif %}" href="?status={{ s }}">{{ s }} <span class="badge text-bg-light">{% for k, v in counts.items %}{% if k == s %}{{ v }}{% endif %}{% endfor %}</span></a></li>
+  {% endfor %}
+</ul>
+{% if appointment_requests %}
+<div class="table-responsive shadow-sm">
+  <table class="table table-striped align-middle bg-white mb-0">
+    <thead class="table-success"><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Problem</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for r in appointment_requests %}
+      <tr>
+        <td>{{ r.patient.get_full_name|default:r.patient.username }}<div class="small text-muted">{{ r.patient.patient_profile.phone }}</div></td>
+        <td>{{ r.doctor.name }}<div class="small text-muted">{{ r.doctor.department.name }}</div></td>
+        <td>{{ r.appointment_date|date:"d M Y" }}</td>
+        <td>{{ r.problem|truncatechars:60 }}</td>
+        <td><span class="badge {% if r.status == 'Approved' %}text-bg-success{% elif r.status == 'Rejected' %}text-bg-danger{% else %}text-bg-warning{% endif %}">{{ r.status }}</span></td>
+        <td class="text-nowrap">
+          {% if r.status == 'Pending' %}
+          <form method="post" action="{% url 'clinic:appointment_action' r.pk 'approve' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success">Approve</button></form>
+          <form method="post" action="{% url 'clinic:appointment_action' r.pk 'reject' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-warning">Reject</button></form>
+          {% endif %}
+          <form method="post" action="{% url 'clinic:appointment_action' r.pk 'delete' %}" class="d-inline" onsubmit="return confirm('Delete this request?');">{% csrf_token %}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="alert alert-info">No appointment requests found.</div>
+{% endif %}
+{% endblock %}
