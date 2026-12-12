@@ -1,4 +1,4 @@
-# Green Life Clinic – REST API and Online Deployment (Job 03)
+# Green Life Clinic – REST API and Online Deployment
 
 Django project for the clinic: doctor directory (Job 01) + patients and appointment requests (Job 02)
 + **REST API, email activation/notification and deployment files (Job 03)**.
