@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Activation failed{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+  <h1 class="h3">Activation link is not valid</h1>
+  <p class="lead">The link is wrong or has expired. Please register again or contact the clinic.</p>
+  <a href="{% url 'clinic:register' %}" class="btn btn-success">Register</a>
+  <a href="{% url 'clinic:login' %}" class="btn btn-outline-secondary">Login</a>
+</div>
+{% endblock %}

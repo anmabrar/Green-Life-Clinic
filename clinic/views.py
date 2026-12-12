@@ -1,10 +1,14 @@
 from django.contrib import messages
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db.models import Count
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
 from django.urls import reverse_lazy
 from django.views import View
 from django.views.decorators.http import require_http_methods
@@ -14,6 +18,7 @@ from .dao import AppointmentRequestDAO
 from .forms import (AppointmentRequestForm, DoctorForm, PatientProfileForm,
                     RegistrationForm)
 from .mixins import PatientRequiredMixin, StaffRequiredMixin
+from .notifications import send_activation_email
 from .models import AppointmentRequest, Department, Doctor, Specialization
 
 
@@ -114,10 +119,38 @@ def register(request):
         return redirect("clinic:home")
     form = RegistrationForm(request.POST if request.method == "POST" else None)
     if request.method == "POST" and form.is_valid():
-        form.save()
-        messages.success(request, "Your account has been created. Please log in.")
+        user = form.save()
+        if send_activation_email(user):
+            messages.success(
+                request,
+                "Your account has been created. We sent an activation link to "
+                f"{user.email}. Click it to activate your account, then log in.",
+            )
+        else:
+            messages.warning(
+                request,
+                "Your account was created, but we could not send the activation email. "
+                "Please contact the clinic.",
+            )
         return redirect("clinic:login")
     return render(request, "register.html", {"form": form})
+
+
+def activate(request, uidb64, token):
+    """Activate a new patient account from the emailed link."""
+    User = get_user_model()
+    try:
+        user = User.objects.get(pk=force_str(urlsafe_base64_decode(uidb64)))
+    except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+        user = None
+
+    if user is not None and default_token_generator.check_token(user, token):
+        if not user.is_active:
+            user.is_active = True
+            user.save(update_fields=["is_active"])
+        messages.success(request, "Your account is now active. You can log in.")
+        return redirect("clinic:login")
+    return render(request, "activation_invalid.html", status=400)
 
 
 @login_required

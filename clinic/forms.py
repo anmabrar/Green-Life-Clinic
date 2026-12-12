@@ -102,7 +102,7 @@ class RegistrationForm(BootstrapMixin, forms.Form):
         return cleaned
 
     def save(self):
-        """Create the built-in User and the PatientProfile together."""
+        """Create the (inactive) built-in User and the PatientProfile together."""
         data = self.cleaned_data
         with transaction.atomic():
             user = User.objects.create_user(
@@ -111,6 +111,7 @@ class RegistrationForm(BootstrapMixin, forms.Form):
                 password=data["password1"],
                 first_name=data["first_name"],
                 last_name=data["last_name"],
+                is_active=False,   # must activate the account through the emailed link
             )
             PatientProfile.objects.create(user=user, phone=data["phone"], address=data["address"])
         return user

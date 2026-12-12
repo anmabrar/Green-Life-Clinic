@@ -115,3 +115,21 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
 }
+
+# --- Email (Job 03): account activation and appointment notifications ----------------
+# Public address of the website, used to build the activation link in emails.
+SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
+
+if os.environ.get("EMAIL_HOST_USER"):
+    # Real SMTP (e.g. Gmail with an App Password, Brevo, SendGrid ...)
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST = os.environ.get("EMAIL_HOST", "smtp.gmail.com")
+    EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
+    EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True").lower() in ("1", "true", "yes")
+    EMAIL_HOST_USER = os.environ["EMAIL_HOST_USER"]
+    EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+else:
+    # Development: emails are printed in the terminal running `runserver`.
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Green Life Clinic <no-reply@greenlife.test>")

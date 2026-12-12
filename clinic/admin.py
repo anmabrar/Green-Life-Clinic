@@ -28,10 +28,17 @@ class AppointmentRequestAdmin(admin.ModelAdmin):
     list_filter = ("status", "doctor")
     actions = ["approve_selected", "reject_selected"]
 
+    @staticmethod
+    def _set_status(queryset, status):
+        # save() one by one (not queryset.update) so the notification email is sent
+        for appointment in queryset:
+            appointment.status = status
+            appointment.save()
+
     @admin.action(description="Approve selected requests")
     def approve_selected(self, request, queryset):
-        queryset.update(status=AppointmentRequest.Status.APPROVED)
+        self._set_status(queryset, AppointmentRequest.Status.APPROVED)
 
     @admin.action(description="Reject selected requests")
     def reject_selected(self, request, queryset):
-        queryset.update(status=AppointmentRequest.Status.REJECTED)
+        self._set_status(queryset, AppointmentRequest.Status.REJECTED)
