@@ -27,6 +27,9 @@ Run the tests (43): `python manage.py test`
 | DELETE | `/api/doctors/<id>/` (and departments) | **admin (staff) only** |
 | POST | `/api/token/` (username + password) | gets the user's token |
 
+<img width="1638" height="1080" alt="class_diagram" src="https://github.com/user-attachments/assets/9cd9a298-15f2-4af5-8226-d3908019856d" />
+
+
 Doctor list options:
 * **search** (name or department): `/api/doctors/?search=rafiq`
 * **filter**: `?specialization=Skin` · `?is_available=true` · `?department=1`
