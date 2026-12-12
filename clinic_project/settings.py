@@ -32,6 +32,9 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",                # Django REST Framework
+    "rest_framework.authtoken",      # token authentication
+    "django_filters",                # filtering for the API
     "clinic",  # our clinic app
 ]
 
@@ -103,3 +106,12 @@ if not DEBUG:
 LOGIN_URL = "clinic:login"
 LOGIN_REDIRECT_URL = "clinic:home"
 LOGOUT_REDIRECT_URL = "clinic:home"
+
+# --- REST framework (Job 03) -------------------------------------------------------
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+        "rest_framework.authentication.SessionAuthentication",  # for the browsable API
+    ],
+    "DEFAULT_FILTER_BACKENDS": ["django_filters.rest_framework.DjangoFilterBackend"],
+}
