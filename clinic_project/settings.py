@@ -5,6 +5,8 @@ Real-use configuration: values can be overridden with environment variables.
 import os
 from pathlib import Path
 
+import dj_database_url
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 # --- Security / real-use settings -------------------------------------------
@@ -24,6 +26,16 @@ ALLOWED_HOSTS = [
     if h.strip()
 ]
 
+# Hosting platforms tell us their public host name (Render, PythonAnywhere ...)
+_render_host = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+if _render_host:
+    ALLOWED_HOSTS.append(_render_host)
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
+]
+if _render_host:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{_render_host}")
+
 # --- Applications ------------------------------------------------------------
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -40,6 +52,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",   # serves static files in production
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -69,11 +82,12 @@ TEMPLATES = [
 WSGI_APPLICATION = "clinic_project.wsgi.application"
 
 # --- Database (SQLite, selected by the candidate) -----------------------------
+# Local default: SQLite. On the hosting platform set DATABASE_URL (e.g. PostgreSQL).
 DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
 }
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -93,6 +107,10 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]   # our own css / js / images
 STATIC_ROOT = BASE_DIR / "staticfiles"     # target of `collectstatic`
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
+}
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -101,6 +119,10 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
     CSRF_COOKIE_HTTPONLY = True
+    # The platform's load balancer terminates HTTPS and forwards this header.
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SESSION_COOKIE_SECURE = os.environ.get("DJANGO_SECURE_COOKIES", "True").lower() in ("1", "true", "yes")
+    CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE
 
 # --- Authentication (Job 02) -----------------------------------------------------
 LOGIN_URL = "clinic:login"
@@ -118,7 +140,11 @@ REST_FRAMEWORK = {
 
 # --- Email (Job 03): account activation and appointment notifications ----------------
 # Public address of the website, used to build the activation link in emails.
-SITE_URL = os.environ.get("SITE_URL", "http://127.0.0.1:8000")
+SITE_URL = (
+    os.environ.get("SITE_URL")
+    or os.environ.get("RENDER_EXTERNAL_URL")
+    or "http://127.0.0.1:8000"
+)
 
 if os.environ.get("EMAIL_HOST_USER"):
     # Real SMTP (e.g. Gmail with an App Password, Brevo, SendGrid ...)

@@ -1,43 +1,70 @@
-# Green Life Clinic – Patient and Appointment Request System (Job 02)
+# Green Life Clinic – REST API and Online Deployment (Job 03)
 
-## Setup
+Django project for the clinic: doctor directory (Job 01) + patients and appointment requests (Job 02)
++ **REST API, email activation/notification and deployment files (Job 03)**.
+
+## Run locally
 ```
 python -m venv venv
-venv\Scripts\activate          # Windows
+venv\Scripts\activate           # Windows   (Linux/Mac: source venv/bin/activate)
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_demo      # sample departments and doctors (9 doctors -> 2 API pages)
+python manage.py createsuperuser
 python manage.py runserver
 ```
-`db.sqlite3` already contains the sample data. To rebuild it from scratch:
-```
-python manage.py migrate
-python manage.py shell < shell_commands.txt
-```
-To restore the backup: `python manage.py migrate` then `python manage.py loaddata db_backup.json`
-Run the tests: `python manage.py test`
+Website: http://127.0.0.1:8000/  ·  API: http://127.0.0.1:8000/api/  ·  Admin: http://127.0.0.1:8000/admin/
 
-## Demo accounts
+Run the tests (43): `python manage.py test`
+
+## REST API (`/api/`)
+| Method | URL | Who can use it |
+|---|---|---|
+| GET | `/api/departments/` , `/api/departments/<id>/` | anyone |
+| GET | `/api/doctors/` , `/api/doctors/<id>/` | anyone |
+| POST | `/api/departments/` , `/api/doctors/` | user with a token |
+| PUT / PATCH | `/api/departments/<id>/` , `/api/doctors/<id>/` | user with a token |
+| DELETE | `/api/doctors/<id>/` (and departments) | **admin (staff) only** |
+| POST | `/api/token/` (username + password) | gets the user's token |
+
+Doctor list options:
+* **search** (name or department): `/api/doctors/?search=rafiq`
+* **filter**: `?specialization=Skin` · `?is_available=true` · `?department=1`
+* **ordering**: `?ordering=consultation_fee` or `?ordering=-joining_date`
+* **pagination**: 5 per page, `?page=2` (response has `count`, `next`, `previous`, `results`)
+
+Example with curl:
+```
+# 1. get a token
+curl -X POST http://127.0.0.1:8000/api/token/ -d "username=patient1" -d "password=Patient@12345"
+# 2. add a doctor
+curl -X POST http://127.0.0.1:8000/api/doctors/ \
+  -H "Authorization: Token <your-token>" -H "Content-Type: application/json" \
+  -d '{"name":"Dr. New","department":1,"specialization":"Eye","joining_date":"2021-05-05","consultation_fee":"700.00","is_available":true}'
+# 3. read with search + filter
+curl "http://127.0.0.1:8000/api/doctors/?search=eye&is_available=true"
+```
+(On Windows `cmd`, use Postman, or put the JSON in a file and send it with `-d @doctor.json`.)
+
+## Emails
+* **Activation:** a new patient account is inactive until the link in the email is opened.
+* **Notification:** the patient is emailed when staff approve or reject an appointment request
+  (works from the staff page, the Django admin, the DAO class and the API).
+* Without email settings, emails are **printed in the terminal** running the server (console backend).
+  For real emails set `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` (and optionally `EMAIL_HOST`, `EMAIL_PORT`,
+  `DEFAULT_FROM_EMAIL`, `SITE_URL`) – see `DEPLOYMENT.md`.
+
+## Documents
+* Class diagram: `docs/class_diagram.png` (Mermaid source: `docs/class_diagram.md`)
+* Deployment guide (GitHub + Render / PythonAnywhere): `DEPLOYMENT.md`
+* Git history: `git log --oneline`
+
+## Environment variables
+`DJANGO_SECRET_KEY`, `DJANGO_DEBUG` (True/False), `DJANGO_ALLOWED_HOSTS`, `DJANGO_CSRF_TRUSTED_ORIGINS`,
+`DATABASE_URL`, `SITE_URL`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_HOST`, `EMAIL_PORT`, `DEFAULT_FROM_EMAIL`.
+
+## Demo accounts (local database only)
 | Role | Username | Password |
 |---|---|---|
-| Staff / admin | admin | Admin@12345 |
+| Admin | admin | Admin@12345 |
 | Patient | patient1 | Patient@12345 |
-
-## Main URLs (namespace `clinic`)
-| URL | Who | Purpose |
-|---|---|---|
-| / , /doctors/ , /doctors/<id>/ , /departments/<slug>/ , /about/ , /enquiry/ | everyone | Job 01 pages (now from the database) |
-| /register/ , /login/ , logout (POST) | everyone | built-in user management |
-| /profile/ | patient | update phone and address only |
-| /appointments/new/ , /appointments/ | patient | request / list / cancel pending |
-| /manage/doctors/ (+ add, edit, delete) | staff | class-based doctor management |
-| /manage/appointments/ | staff | approve / reject requests |
-| /admin/ | staff | Django admin |
-
-## Code map
-- `clinic/models.py` – Department, Doctor (custom manager `Doctor.available`), PatientProfile, AppointmentRequest
-- `clinic/dao.py` – `AppointmentRequestDAO` (CRUD of appointment requests)
-- `clinic/forms.py` – registration form (plain Form), model forms, partial profile form
-- `clinic/fields.py` – custom `BDPhoneField`;  `clinic/widgets.py` – custom `CurrencyInput` widget (prefix, suffix, min_value, step)
-- `clinic/mixins.py` – `StaffRequiredMixin`, `PatientRequiredMixin`
-- `shell_commands.txt` – all shell commands used to enter and query the sample data
-- `db_backup.json` – database export (`dumpdata`)
