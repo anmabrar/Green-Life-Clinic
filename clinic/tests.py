@@ -49,10 +49,11 @@ class RegistrationTests(BaseData):
     data = {"username": "newpat", "first_name": "New", "last_name": "Pat", "email": "n@x.com",
             "phone": "01912345678", "address": "Somewhere", "password1": "Strong#Pass91", "password2": "Strong#Pass91"}
 
-    def test_register_creates_user_and_profile(self):
+    def test_register_creates_inactive_user_and_profile(self):
         r = self.client.post(reverse("clinic:register"), self.data)
         self.assertRedirects(r, reverse("clinic:login"))
         self.assertTrue(PatientProfile.objects.filter(user__username="newpat", phone="01912345678").exists())
+        self.assertFalse(User.objects.get(username="newpat").is_active)
 
     def test_password_mismatch(self):
         form = RegistrationForm({**self.data, "password2": "different"})

@@ -44,6 +44,22 @@ class StyledAuthenticationForm(BootstrapMixin, AuthenticationForm):
         super().__init__(*args, **kwargs)
         self._style()
 
+    def clean(self):
+        try:
+            return super().clean()
+        except ValidationError:
+            # Inactive users fail authenticate(). If the password is right, tell the
+            # patient the real reason instead of a generic "incorrect password" message.
+            username = self.cleaned_data.get("username") or ""
+            password = self.cleaned_data.get("password") or ""
+            user = User.objects.filter(username__iexact=username, is_active=False).first()
+            if user is not None and user.check_password(password):
+                raise ValidationError(
+                    "Your account is not activated yet. Please click the activation link we emailed you.",
+                    code="inactive",
+                )
+            raise
+
 
 # ---------------------------------------------------------------------------------
 # Patient registration: a plain Form built "from scratch" (validated and saved by hand)
